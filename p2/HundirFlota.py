@@ -218,14 +218,11 @@ def main():
 
     print("Ya está. Podemos empezar")
 
-    printBoard(playerBoard, "Tu tablero (O = barco)")
-    printBoard(computerBoard, "Tablero del ordenador (visible para la práctica)")
-
     while playerRemaining > 0 and computerRemaining > 0:
-        
-        printBoard(playerBoard, "Tu tablero (O = barco)")        
-        printBoard(playerShotsBoard, "Tus disparos (+ = agua, X = tocado)")
+
+        printBoard(playerBoard, "Tu tablero (O = barco)")
         printBoard(computerBoard, "Tablero del ordenador (visible para la práctica)")
+        printBoard(playerShotsBoard, "Tus disparos (+ = agua, X = tocado)")
         printBoard(computerShotsBoard, "Disparos del ordenador (+ = agua, X = tocado)")
 
         position = getUserShot(playerShots)
