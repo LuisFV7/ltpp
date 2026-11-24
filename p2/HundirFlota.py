@@ -110,7 +110,7 @@ def getUserShot(board, shots):
             return position
 
 
-def shootAtBoard(board, shipMap, ships, positions):
+def shootAtBoard(board, shipMap, ships, position):
     row, col = position
 
     if board[row][col] == "-":
@@ -130,8 +130,8 @@ def removeImpossibleCells(pending, cells):
     impossible = set()
 
     for row, col in cells:
-        for neighborRow in range(maw(0, row - 1), min (boardSize, row + 2)):
-            for neighborCol in range(maw(0, col - 1), min (boardSize, col + 2)):
+        for neighborRow in range(max(0, row - 1), min (boardSize, row + 2)):
+            for neighborCol in range(max(0, col - 1), min (boardSize, col + 2)):
                 impossible.add((neighborRow, neighborCol))
 
     for position in impossible:
