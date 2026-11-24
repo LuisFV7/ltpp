@@ -1,12 +1,15 @@
+
 import random
 
 boardSize = 10
 letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
 mapLetters = {letter: index for index, letter in enumerate(letters)}
-fleet = [4,3,3,2,2,2,1,1,1,1]
+fleet = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1]
+
 
 def createBoard(value="-"):
-    return [[value for _ in range(boardSize)] for _ in range(boardSize)]    
+    return [[value for _ in range(boardSize)] for _ in range(boardSize)]
+
 
 def coordToPos(coord):
     coord = coord.strip().upper()
@@ -26,8 +29,10 @@ def coordToPos(coord):
 
     return row, col
 
+
 def posToCoord(row, col):
     return letters[col] + str(row + 1)
+
 
 def printBoard(board, title):
     print("\n" + title)
@@ -37,8 +42,9 @@ def printBoard(board, title):
         rowText = " ".join(board[rowIndex])
         print(f"{rowIndex + 1:2}: {rowText}")
 
+
 def getShipCells(row, col, size, vertical):
-    cells= []
+    cells = []
 
     for offset in range(size):
         if vertical:
@@ -51,9 +57,10 @@ def getShipCells(row, col, size, vertical):
         if currentRow >= boardSize or currentCol >= boardSize:
             return None
 
-        cells.append((currentRow,currentCol))
+        cells.append((currentRow, currentCol))
 
     return cells
+
 
 def canPlaceShip(board, cells):
     for row, col in cells:
@@ -64,7 +71,8 @@ def canPlaceShip(board, cells):
 
     return True
 
-def placeShip(board,shipMap, shipId, size):
+
+def placeShip(board, shipMap, shipId, size):
     while True:
         vertical = random.randint(0, 1) == 1
 
@@ -81,7 +89,9 @@ def placeShip(board,shipMap, shipId, size):
             for cellRow, cellCol in cells:
                 board[cellRow][cellCol] = "O"
                 shipMap[(cellRow, cellCol)] = shipId
+
             return cells
+
 
 def placeFleet(board):
     shipMap = {}
@@ -96,9 +106,10 @@ def placeFleet(board):
 
     return shipMap, ships
 
+
 def getUserShot(shots):
     while True:
-        coord = input("\n Introduce tu jugada (ej. A5): ")
+        coord = input("\nIntroduce tu jugada (ej. A5): ")
         position = coordToPos(coord)
 
         if position is None:
@@ -126,17 +137,19 @@ def shootAtBoard(board, shipMap, ships, position):
 
     return "hit"
 
+
 def removeImpossibleCells(pending, cells):
     impossible = set()
 
     for row, col in cells:
-        for neighborRow in range(max(0, row - 1), min (boardSize, row + 2)):
-            for neighborCol in range(max(0, col - 1), min (boardSize, col + 2)):
+        for neighborRow in range(max(0, row - 1), min(boardSize, row + 2)):
+            for neighborCol in range(max(0, col - 1), min(boardSize, col + 2)):
                 impossible.add((neighborRow, neighborCol))
 
     for position in impossible:
         if position in pending:
             pending.remove(position)
+
 
 def getAIShot(pending, targets):
     availableTargets = [position for position in targets if position in pending]
@@ -150,19 +163,31 @@ def getAIShot(pending, targets):
 
     return position
 
+
 def getAINeighbors(position, pending):
     row, col = position
-    neighbors = [(row - 1, col), (row + 1, col), (row, col - 1), (row, col +1)]
+    neighbors = [
+        (row - 1, col),
+        (row + 1, col),
+        (row, col - 1),
+        (row, col + 1)
+    ]
+
     return [cell for cell in neighbors if cell in pending]
+
 
 def readAIResult():
     while True:
-        result = input("¿Como ha resultado mi disparo (A:agua, T:tocado, H:hundido)? ").strip().upper()
+        result = input(
+            "¿Cómo ha resultado mi disparo "
+            "(A: agua, T: tocado, H: hundido)? "
+        ).strip().upper()
 
         if result in ("A", "T", "H"):
             return result
 
         print("Respuesta incorrecta. Introduce A, T o H")
+
 
 def main():
     print("¡Bienvenido a Hundir la Flota!")
@@ -174,9 +199,17 @@ def main():
     computerShotsBoard = createBoard()
 
     computerShipMap, computerShips = placeFleet(computerBoard)
+    placeFleet(playerBoard)
+
+    print("Flota colocada correctamente")
 
     playerShots = set()
-    pending = [(row, col) for row in range(boardSize) for col in range(boardSize)]
+    pending = [
+        (row, col)
+        for row in range(boardSize)
+        for col in range(boardSize)
+    ]
+
     aiTargets = []
     aiHitChain = []
 
@@ -184,22 +217,33 @@ def main():
     computerRemaining = sum(fleet)
 
     print("Ya está. Podemos empezar")
+
     printBoard(playerBoard, "Tu tablero (O = barco)")
     printBoard(computerBoard, "Tablero del ordenador (visible para la práctica)")
 
     while playerRemaining > 0 and computerRemaining > 0:
+
         printBoard(playerShotsBoard, "Tus disparos (+ = agua, X = tocado)")
-        position = getUserShot(computerBoard, playerShots)
-        result = shootAtBoard(computerBoard, computerShipMap, computerShips, position)
+
+        position = getUserShot(playerShots)
+        result = shootAtBoard(
+            computerBoard,
+            computerShipMap,
+            computerShips,
+            position
+        )
+
         row, col = position
 
         if result == "water":
             playerShotsBoard[row][col] = "+"
             print("Agua. Has fallado")
+
         elif result == "hit":
             playerShotsBoard[row][col] = "X"
             computerRemaining -= 1
             print("¡Tocado!")
+
         else:
             playerShotsBoard[row][col] = "X"
             computerRemaining -= 1
@@ -210,41 +254,51 @@ def main():
 
         aiPosition = getAIShot(pending, aiTargets)
         aiRow, aiCol = aiPosition
-        print("\n Ahora tiro yo:", posToCoord(aiRow, aiCol))
+
+        print("\nAhora tiro yo:", posToCoord(aiRow, aiCol))
 
         aiResult = readAIResult()
+
         if aiResult == "A":
             computerShotsBoard[aiRow][aiCol] = "+"
             print("El ordenador ha fallado")
-            aiHitChain = []
+
         elif aiResult == "T":
             computerShotsBoard[aiRow][aiCol] = "X"
             print("El ordenador ha tocado un barco")
+
             aiHitChain.append(aiPosition)
             playerRemaining -= 1
+
             aiTargets = []
+
             for hitPosition in aiHitChain:
                 neighbors = getAINeighbors(hitPosition, pending)
 
-            for neighbor in neighbors:
-                if neighbor not in aiTargets:
-                    aiTargets.append(neighbor)
+                for neighbor in neighbors:
+                    if neighbor not in aiTargets:
+                        aiTargets.append(neighbor)
+
         else:
             computerShotsBoard[aiRow][aiCol] = "X"
             print("El ordenador ha hundido un barco")
+
             sunkCells = aiHitChain + [aiPosition]
             playerRemaining -= 1
+
             removeImpossibleCells(pending, sunkCells)
+
             aiTargets = []
             aiHitChain = []
 
-        printBoard(playerBoard, "Tu tablero (0 = barco)")
+        printBoard(playerBoard, "Tu tablero (O = barco)")
         printBoard(computerShotsBoard, "Disparos del ordenador (+ = agua, X = tocado)")
 
     if computerRemaining == 0:
-        print("\n ¡Enhorabuena! Has hundido la flota del ordenador")
+        print("\n¡Enhorabuena! Has hundido la flota del ordenador")
     else:
-        print("\n El ordenador ha ganado")
+        print("\nEl ordenador ha ganado")
+
 
 if __name__ == "__main__":
     main()
