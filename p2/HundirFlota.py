@@ -222,8 +222,11 @@ def main():
     printBoard(computerBoard, "Tablero del ordenador (visible para la práctica)")
 
     while playerRemaining > 0 and computerRemaining > 0:
-
+        
+        printBoard(playerBoard, "Tu tablero (O = barco)")        
         printBoard(playerShotsBoard, "Tus disparos (+ = agua, X = tocado)")
+        printBoard(computerBoard, "Tablero del ordenador (visible para la práctica)")
+        printBoard(computerShotsBoard, "Disparos del ordenador (+ = agua, X = tocado)")
 
         position = getUserShot(playerShots)
         result = shootAtBoard(
@@ -290,9 +293,6 @@ def main():
 
             aiTargets = []
             aiHitChain = []
-
-        printBoard(playerBoard, "Tu tablero (O = barco)")
-        printBoard(computerShotsBoard, "Disparos del ordenador (+ = agua, X = tocado)")
 
     if computerRemaining == 0:
         print("\n¡Enhorabuena! Has hundido la flota del ordenador")
